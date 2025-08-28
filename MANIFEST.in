@@ -1,0 +1,18 @@
+include MANIFEST.in
+include requirements.txt
+include *.json
+include *.md
+include *.py
+include *.txt
+recursive-include hrms_recruitment *.css
+recursive-include hrms_recruitment *.csv
+recursive-include hrms_recruitment *.html
+recursive-include hrms_recruitment *.ico
+recursive-include hrms_recruitment *.js
+recursive-include hrms_recruitment *.json
+recursive-include hrms_recruitment *.md
+recursive-include hrms_recruitment *.png
+recursive-include hrms_recruitment *.py
+recursive-include hrms_recruitment *.svg
+recursive-include hrms_recruitment *.txt
+recursive-exclude hrms_recruitment *.pyc
