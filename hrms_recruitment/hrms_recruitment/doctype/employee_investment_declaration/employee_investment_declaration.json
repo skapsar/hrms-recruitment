@@ -1,0 +1,77 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "INV-.{employee}.-{fiscal_year}",
+ "creation": "2025-08-30 18:09:03.282334",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "employee",
+  "fiscal_year",
+  "section_80c",
+  "section_80d",
+  "other_exemptions",
+  "total_exemptions"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "fiscal_year",
+   "fieldtype": "Link",
+   "label": "Fiscal Year",
+   "options": "Fiscal Year"
+  },
+  {
+   "fieldname": "other_exemptions",
+   "fieldtype": "Currency",
+   "label": "Other Exemptions"
+  },
+  {
+   "fieldname": "section_80c",
+   "fieldtype": "Currency",
+   "label": "Section 80C (LIC, PPF, ELSS etc.)"
+  },
+  {
+   "fieldname": "section_80d",
+   "fieldtype": "Currency",
+   "label": "Section 80D (Medical Insurance)"
+  },
+  {
+   "fieldname": "total_exemptions",
+   "fieldtype": "Currency",
+   "label": "Total Investment Declared"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-09-01 14:02:34.584064",
+ "modified_by": "Administrator",
+ "module": "hrms-recruitment",
+ "name": "Employee Investment Declaration",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,13 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Employee",
+  "enabled": 1,
+  "modified": "2025-09-02 11:50:26.214095",
+  "module": "hrms-recruitment",
+  "name": "Change Employee Status",
+  "script": "frappe.ui.form.on('Employee', {\n    validate: function(frm) {\n        console.log(\"Validate triggered for Employee:\", frm.doc.name);\n\n        if (frm.doc.date_of_joining && frm.doc.employee_status === \"Joining\") {\n            let joining_date = frappe.datetime.str_to_obj(frm.doc.date_of_joining);\n            let today = frappe.datetime.str_to_obj(frappe.datetime.get_today());\n\n            console.log(\"Joining Date:\", joining_date, \"Today:\", today);\n\n            if (joining_date <= today) {\n                console.log(\"Condition met \u2192 Updating employee_status to Probation\");\n                frm.set_value('employee_status', 'Probation');\n                frappe.msgprint(\"Employee status updated to Probation \u2705\");\n            }\n        }\n    }\n});\n",
+  "view": "Form"
+ }
+]

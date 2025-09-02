@@ -1,0 +1,50 @@
+[
+ {
+  "allow_guest": 0,
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Server Script",
+  "doctype_event": "After Save",
+  "event_frequency": "All",
+  "modified": "2025-09-02 11:51:54.146222",
+  "module": "hrms-recruitment",
+  "name": "Experience Letter",
+  "reference_doctype": "Employee",
+  "script": "if doc.employee_status == \"Exit\":\n    pdf = frappe.get_print(\n        \"Employee\",\n        doc.name,\n        print_format=\"Experience Letter\",\n        as_pdf=True\n    )\n    \n    safe_name = \"\".join(c if c.isalnum() else \"_\" for c in doc.employee_name)\n    \n    file = frappe.get_doc({\n        \"doctype\": \"File\",\n        \"file_name\": f\"Experience_Letter_{safe_name}.pdf\",\n        \"is_private\": 1,\n        \"content\": pdf,  \n        \"attached_to_doctype\": \"Employee\",\n        \"attached_to_name\": doc.name\n    })\n    \n    file.insert(ignore_permissions=True)\n    file.save()\n",
+  "script_type": "DocType Event"
+ },
+ {
+  "allow_guest": 0,
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Server Script",
+  "doctype_event": "Before Insert",
+  "event_frequency": "All",
+  "modified": "2025-09-02 11:23:54.975546",
+  "module": "hrms-recruitment",
+  "name": "Dynamize S S",
+  "reference_doctype": "Salary Slip",
+  "script": "if not doc.employee:\n    frappe.throw(\"Employee must be set before creating Salary Slip.\")\n\nstructure_map = {\n    \"Old Regime\": \"Old Regime Salary Structure\",\n    \"New Regime\": \"New Regime Salary Structure\"\n}\n\nregime_pref = frappe.db.get_value(\"Employee\", doc.employee, \"tax_regime_preference\") or \"\"\n\ndef get_active_ssa(emp, start_date, end_date):\n    result = frappe.db.sql(\"\"\"\n        SELECT name, salary_structure\n        FROM `tabSalary Structure Assignment`\n        WHERE employee=%s\n          AND from_date <= %s\n          AND docstatus=1\n        ORDER BY from_date DESC\n    \"\"\", (emp, end_date), as_dict=True)\n    return result or []   \n\ndesired_structure = structure_map.get(regime_pref)\n\nif not desired_structure:\n    ssas = get_active_ssa(doc.employee, doc.start_date, doc.end_date)\n    if ssas:\n        doc.salary_structure = ssas[0].salary_structure\n    else:\n        frappe.throw(\n            f\"Employee {doc.employee} has no Tax Regime Preference and no active Salary Structure Assignment \"\n            f\"for {doc.start_date} to {doc.end_date}.\"\n        )\nelse:\n    ssas = get_active_ssa(doc.employee, doc.start_date, doc.end_date)\n    found = False\n    for r in ssas:\n        if r.get(\"salary_structure\") == desired_structure:\n            doc.salary_structure = desired_structure\n            found = True\n            break\n\n    if not found:\n        for r in ssas:\n            try:\n                frappe.db.set_value(\"Salary Structure Assignment\", r.get(\"name\"), \"docstatus\", 2)\n            except Exception as e:\n                frappe.log_error(f\"Could not cancel SSA {r.get('name')}: {e}\", \"Tax Regime Script\")\n\n        new_ssa = frappe.new_doc(\"Salary Structure Assignment\")\n        new_ssa.employee = doc.employee\n        new_ssa.salary_structure = desired_structure\n        new_ssa.company = doc.company\n        new_ssa.from_date = doc.start_date\n        new_ssa.insert()\n        try:\n            new_ssa.submit()\n        except Exception as e:\n            frappe.log_error(f\"Failed to submit SSA {new_ssa.name}: {e}\", \"Tax Regime Script\")\n\n        doc.salary_structure = desired_structure\n",
+  "script_type": "DocType Event"
+ },
+ {
+  "allow_guest": 0,
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Server Script",
+  "doctype_event": "Before Submit",
+  "event_frequency": "All",
+  "modified": "2025-09-02 11:51:34.694092",
+  "module": "hrms-recruitment",
+  "name": "Tax With Exceptions",
+  "reference_doctype": "Salary Slip",
+  "script": "employee_name = doc.employee\nif not employee_name:\n    pass\nelse:\n    declarations = frappe.get_all(\n        \"Employee Investment Declaration\",\n        filters={\"employee\": employee_name},\n        fields=[\"name\", \"total_exemptions\", \"fiscal_year\"],\n        order_by=\"modified desc\",\n        limit_page_length=1\n    )\n\n    total_exemptions_amount = 0.0\n\n    if declarations:\n        dec = frappe.get_doc(\"Employee Investment Declaration\", declarations[0].name)\n        total_exemptions_amount = float(dec.total_exemptions or 0.0)\n\n    monthly_total_exemption = total_exemptions_amount / 12.0\n    total_exemptions_name = \"Total Investment\"\n    new_deductions = []\n    for d in (doc.deductions or []):\n        if d.salary_component == total_exemptions_name:\n            continue\n        new_deductions.append(d)\n\n    doc.set(\"deductions\", new_deductions)\n    if monthly_total_exemption > 0.49:\n        doc.append(\"deductions\", {\n            \"salary_component\": total_exemptions_name,\n            \"amount\": monthly_total_exemption,\n            \"abbr\": \"\",\n            \"description\": \"Monthly Sec 80C deduction (computed from Employee Investment Declaration)\"\n        })\n",
+  "script_type": "DocType Event"
+ }
+]

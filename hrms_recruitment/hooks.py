@@ -199,3 +199,9 @@ app_license = "MIT"
 # auth_hooks = [
 #	"hrms_recruitment.auth.validate"
 # ]
+scheduler_events = {
+    "daily": [
+        "hrms-recruitment.employee_utils.notify_probation_completion"
+    ]
+}
+
